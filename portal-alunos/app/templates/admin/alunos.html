@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Alunos{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Alunos</h1>
+  <div class="stats">
+    <div class="stat"><strong>{{ n_students }}</strong><span>alunos</span></div>
+    <div class="stat"><strong>{{ total }}</strong><span>aulas liberadas</span></div>
+    <div class="stat"><strong>{{ media }}%</strong><span>progresso médio</span></div>
+    <div class="stat"><strong>{{ n_complete }}</strong><span>concluíram</span></div>
+  </div>
+</div>
+
+<details class="card add" {% if not rows or rows|length < 2 %}open{% endif %}>
+  <summary><strong>+ Cadastrar aluno</strong></summary>
+  <form method="post" action="{{ url_for('admin.novo_aluno') }}" class="form grid">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Nome completo<input name="nome" required></label>
+    <label>E-mail<input type="email" name="email" required></label>
+    <label>Turma<select name="turma_id"><option value="">Sem turma</option>{% for t in turmas %}<option value="{{ t.id }}">{{ t.nome }} ({{ t.modalidade }})</option>{% endfor %}</select></label>
+    <label>Senha <small class="muted">(deixe vazio para gerar)</small><input name="senha" autocomplete="off"></label>
+    <label class="check-label"><input type="checkbox" name="is_admin"> Também é administrador</label>
+    <button class="btn">Cadastrar</button>
+  </form>
+</details>
+
+<div class="filters">
+  <a href="{{ url_for('admin.alunos') }}" class="chip {{ 'on' if not filtro }}">Todos</a>
+  {% for t in turmas %}<a href="{{ url_for('admin.alunos', turma=t.id) }}" class="chip {{ 'on' if filtro == t.id|string }}">{{ t.nome }}</a>{% endfor %}
+  <a href="{{ url_for('admin.alunos', turma='sem') }}" class="chip {{ 'on' if filtro == 'sem' }}">Sem turma</a>
+</div>
+
+<section class="card table-card">
+{% if rows %}
+  <table class="table">
+    <thead><tr><th>Aluno</th><th>Turma</th><th class="w-progress">Progresso</th><th>Último acesso</th></tr></thead>
+    <tbody>
+    {% for r in rows %}{% set u = r.user %}
+      <tr class="{{ 'inactive' if not u.active }}">
+        <td><a href="{{ url_for('admin.aluno', user_id=u.id) }}"><strong>{{ u.name or u.email }}</strong></a>
+          {% if u.is_admin %}<span class="tag">admin</span>{% endif %}{% if not u.active %}<span class="tag tag-off">bloqueado</span>{% endif %}
+          <br><small class="muted">{{ u.email }}</small></td>
+        <td>{{ u.turma.nome if u.turma else '—' }}</td>
+        <td><div class="bar small"><span style="width: {{ r.pct }}%"></span></div><small>{{ r.pct }}% · {{ r.done }}/{{ total }}</small></td>
+        <td><small>{{ u.last_login_at.strftime('%d/%m/%Y') if u.last_login_at else 'nunca entrou' }}</small></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">Nenhum aluno aqui ainda.</p>
+{% endif %}
+</section>
+{% endblock %}

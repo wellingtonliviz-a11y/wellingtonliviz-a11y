@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('portal.painel') }}">← Meu curso</a> · {{ lesson.module.title }}{% if position %} · Aula {{ position }} de {{ n_total }}{% endif %}</nav>
+{% if not lesson.published %}<div class="flash flash-erro">Rascunho: só administradores veem esta aula.</div>{% endif %}
+
+<div class="lesson-layout">
+<article class="card lesson">
+  <h1>{{ lesson.title }}</h1>
+  {% if lesson.summary %}<p class="lead">{{ lesson.summary }}</p>{% endif %}
+
+  {% if embed %}
+    <div class="video"><iframe src="{{ embed }}" title="{{ lesson.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+  {% elif lesson.video_url %}
+    <p><a class="btn btn-ghost" href="{{ lesson.video_url }}" target="_blank" rel="noopener">▶ Assistir ao vídeo</a></p>
+  {% endif %}
+
+  {% if lesson.body %}<div class="prose">{{ lesson.body|paragraphs }}</div>{% endif %}
+
+  {% if lesson.audio_url or lesson.material_url %}
+  <div class="resources">
+    {% if lesson.material_url %}<a class="resource" href="{{ lesson.material_url }}" target="_blank" rel="noopener"><span>📘</span><span><strong>Apostila / material</strong><small>Abrir em nova aba</small></span></a>{% endif %}
+    {% if lesson.audio_url %}<a class="resource" href="{{ lesson.audio_url }}" target="_blank" rel="noopener"><span>🎧</span><span><strong>Áudio de apoio</strong><small>Ouvir em nova aba</small></span></a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if not lesson.body and not lesson.video_url and not lesson.material_url and not lesson.audio_url %}
+    <p class="muted">O conteúdo desta aula será adicionado em breve.</p>
+  {% endif %}
+
+  <div class="lesson-done">
+    {% if completed %}
+      <p class="done-msg">✓ Você concluiu esta aula.</p>
+      <form method="post" action="{{ url_for('portal.desmarcar', lesson_id=lesson.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike">Desmarcar</button></form>
+    {% elif lesson.published %}
+      <form method="post" action="{{ url_for('portal.concluir', lesson_id=lesson.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn-green">✓ Marcar aula como concluída</button></form>
+    {% endif %}
+  </div>
+
+  <div class="pager">
+    {% if prev_lesson %}<a class="btn btn-ghost" href="{{ url_for('portal.aula', lesson_id=prev_lesson.id) }}">← Anterior</a>{% else %}<span></span>{% endif %}
+    {% if next_lesson %}<a class="btn" href="{{ url_for('portal.aula', lesson_id=next_lesson.id) }}">Próxima aula →</a>{% endif %}
+  </div>
+</article>
+
+<aside class="card sidebar">
+  <div class="side-progress">{% with pct=pct, size=92 %}{% include "_ring.html" %}{% endwith %}<p><strong>{{ n_done }} de {{ n_total }}</strong> aulas concluídas</p></div>
+  {% for item in modules %}
+    <p class="side-module">{{ item.module.title }} <span>{{ item.pct }}%</span></p>
+    <ul class="side-lessons">{% for l in item.lessons %}
+      <li class="{{ 'done' if l.id in done_ids }} {{ 'current' if l.id == lesson.id }}"><a href="{{ url_for('portal.aula', lesson_id=l.id) }}"><span class="dot">{{ '✓' if l.id in done_ids else '' }}</span>{{ l.title }}</a></li>
+    {% endfor %}</ul>
+  {% endfor %}
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Turmas{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Turmas</h1><p class="muted">O aluno vê no painel os dados da turma dele, e o botão da aula ao vivo quando houver link.</p></div>
+{% macro turma_form(t) %}
+<form method="post" class="form grid">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% if t %}<input type="hidden" name="id" value="{{ t.id }}">{% endif %}
+  <label>Nome<input name="nome" value="{{ t.nome if t }}" required></label>
+  <label>Modalidade<select name="modalidade">{% for m in ['Presencial', 'Online'] %}<option {{ 'selected' if t and t.modalidade == m }}>{{ m }}</option>{% endfor %}</select></label>
+  <label>Horário<input name="horario" value="{{ t.horario if t }}" placeholder="Segundas-feiras das 19h às 22h"></label>
+  <label>Datas<input name="datas" value="{{ t.datas if t }}" placeholder="23/11 e 30/11"></label>
+  <label>Local<input name="local" value="{{ t.local if t }}"></label>
+  <label>Link da aula ao vivo<input name="link_aula" value="{{ t.link_aula if t }}" placeholder="https://meet.google.com/..."></label>
+  <button class="btn">Salvar</button>
+</form>
+{% endmacro %}
+{% for t in turmas %}
+<section class="card">
+  <h2>{{ t.nome }} <span class="tag">{{ t.modalidade }}</span></h2>
+  {{ turma_form(t) }}
+  <form method="post" action="{{ url_for('admin.excluir_turma', turma_id=t.id) }}" onsubmit="return confirm('Excluir esta turma?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike danger">Excluir turma</button></form>
+</section>
+{% endfor %}
+<details class="card add"><summary><strong>+ Nova turma</strong></summary>{{ turma_form(None) }}</details>
+{% endblock %}

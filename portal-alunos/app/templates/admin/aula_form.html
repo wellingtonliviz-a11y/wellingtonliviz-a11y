@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar aula' if lesson.id else 'Nova aula' }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('admin.conteudo') }}">← Conteúdo</a></nav>
+<section class="card">
+  <h1>{{ 'Editar aula' if lesson.id else 'Nova aula' }}</h1>
+  <form method="post" class="form" action="{{ url_for('admin.aula', lesson_id=lesson.id) if lesson.id else url_for('admin.aula') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="grid">
+      <label>Módulo<select name="module_id">{% for m in modules %}<option value="{{ m.id }}" {{ 'selected' if m.id == lesson.module_id }}>{{ m.title }}</option>{% endfor %}</select></label>
+      <label>Ordem no módulo<input type="number" name="posicao" value="{{ lesson.position }}" min="1"></label>
+    </div>
+    <label>Título da aula<input name="titulo" value="{{ lesson.title or '' }}" required></label>
+    <label>Resumo <small class="muted">(uma frase que aparece na lista)</small><input name="resumo" value="{{ lesson.summary or '' }}"></label>
+    <label>Link do vídeo <small class="muted">(YouTube, Vimeo ou Google Drive — o vídeo aparece dentro da aula)</small><input name="video_url" value="{{ lesson.video_url or '' }}" placeholder="https://youtu.be/..."></label>
+    <label>Link da apostila / material <small class="muted">(PDF no Google Drive, por exemplo)</small><input name="material_url" value="{{ lesson.material_url or '' }}"></label>
+    <label>Link do áudio de apoio<input name="audio_url" value="{{ lesson.audio_url or '' }}"></label>
+    <label>Texto da aula <small class="muted">(deixe uma linha em branco entre os parágrafos)</small><textarea name="conteudo" rows="12">{{ lesson.body or '' }}</textarea></label>
+    <label class="check-label"><input type="checkbox" name="publicada" {{ 'checked' if lesson.published }}> Publicada (os alunos veem e conta na porcentagem)</label>
+    <div class="danger-row"><button class="btn">Salvar aula</button>
+      {% if lesson.id %}<a class="btn btn-ghost" href="{{ url_for('portal.aula', lesson_id=lesson.id) }}">Ver como aluno</a>{% endif %}</div>
+  </form>
+  {% if lesson.id %}
+  <form method="post" action="{{ url_for('admin.excluir_aula', lesson_id=lesson.id) }}" onsubmit="return confirm('Excluir esta aula?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike danger">Excluir aula</button></form>
+  {% endif %}
+</section>
+{% endblock %}

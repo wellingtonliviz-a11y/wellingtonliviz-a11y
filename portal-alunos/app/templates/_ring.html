@@ -1,0 +1,7 @@
+{# anel de progresso: pct, size #}
+{% set r = 52 %}{% set c = 326.73 %}
+<svg class="ring" viewBox="0 0 120 120" width="{{ size or 132 }}" height="{{ size or 132 }}" role="img" aria-label="{{ pct }}% concluído">
+  <circle cx="60" cy="60" r="{{ r }}" class="ring-track"/>
+  <circle cx="60" cy="60" r="{{ r }}" class="ring-fill" stroke-dasharray="{{ c }}" stroke-dashoffset="{{ c - c * pct / 100 }}" transform="rotate(-90 60 60)"/>
+  <text x="60" y="60" class="ring-num" text-anchor="middle" dominant-baseline="central">{{ pct }}%</text>
+</svg>

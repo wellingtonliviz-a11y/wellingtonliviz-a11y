@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Certificado{% endblock %}
+{% block body_class %}page-cert{% endblock %}
+{% block content %}
+<div class="cert-tools"><a href="{{ url_for('portal.painel') }}">← Meu curso</a><button class="btn" onclick="window.print()">Imprimir / salvar em PDF</button></div>
+<section class="certificate">
+  <span class="brand-mark big">FG</span>
+  <p class="cert-kicker">Certificado de Conclusão</p>
+  <p>Certificamos que</p>
+  <h1 class="cert-name">{{ user.name or user.email }}</h1>
+  <p>concluiu o curso <strong>{{ course_name }}</strong>,<br>com {{ n_total }} aula{{ 's' if n_total != 1 }} nos módulos
+    {% for item in modules %}{{ item.module.title }}{{ ', ' if not loop.last and loop.revindex > 2 else (' e ' if not loop.last else '') }}{% endfor %}.</p>
+  {% if concluded_at %}<p class="muted">Concluído em {{ concluded_at.strftime('%d/%m/%Y') }}</p>{% endif %}
+  <div class="cert-sign"><span class="sign-line"></span><strong>{{ teacher_name }}</strong><small>{{ teacher_title }}</small></div>
+</section>
+{% endblock %}

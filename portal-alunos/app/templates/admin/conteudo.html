@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Conteúdo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Conteúdo do curso</h1>
+  <p class="muted">Aulas em <span class="tag tag-off">rascunho</span> não aparecem para os alunos nem contam na porcentagem. Publique quando o conteúdo estiver pronto.</p>
+</div>
+{% for m in modules %}
+<section class="card" id="modulo-{{ m.id }}">
+  <details class="module-edit">
+    <summary><span class="eyebrow">Módulo {{ loop.index }}</span><h2>{{ m.title }}</h2><span class="muted small">editar módulo</span></summary>
+    <form method="post" action="{{ url_for('admin.salvar_modulo') }}" class="form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ m.id }}">
+      <label>Título<input name="titulo" value="{{ m.title }}" required></label>
+      <label>Descrição<textarea name="descricao" rows="2">{{ m.description }}</textarea></label>
+      <label>Ordem<input type="number" name="posicao" value="{{ m.position }}" class="w-small"></label>
+      <div class="danger-row"><button class="btn">Salvar módulo</button></div>
+    </form>
+    <form method="post" action="{{ url_for('admin.excluir_modulo', module_id=m.id) }}" onsubmit="return confirm('Excluir o módulo e TODAS as aulas dele?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike danger">Excluir módulo</button></form>
+  </details>
+  <ol class="admin-lessons">
+  {% for l in m.lessons %}
+    <li>
+      <span class="pos">{{ l.position }}</span>
+      <a href="{{ url_for('admin.aula', lesson_id=l.id) }}" class="lt">{{ l.title }}</a>
+      <span class="icons">{% if l.video_url %}<span title="Vídeo">▶</span>{% endif %}{% if l.material_url %}<span title="Material">📘</span>{% endif %}{% if l.audio_url %}<span title="Áudio">🎧</span>{% endif %}</span>
+      <form method="post" action="{{ url_for('admin.publicar', lesson_id=l.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="tag {{ 'tag-on' if l.published else 'tag-off' }}" title="Clique para {{ 'despublicar' if l.published else 'publicar' }}">{{ 'publicada' if l.published else 'rascunho' }}</button></form>
+      <a href="{{ url_for('portal.aula', lesson_id=l.id) }}" class="small">ver</a>
+    </li>
+  {% else %}<li class="muted">Nenhuma aula neste módulo.</li>{% endfor %}
+  </ol>
+  <a class="btn btn-ghost" href="{{ url_for('admin.aula', modulo=m.id) }}">+ Nova aula</a>
+</section>
+{% endfor %}
+<details class="card add" {{ 'open' if not modules }}>
+  <summary><strong>+ Novo módulo</strong></summary>
+  <form method="post" action="{{ url_for('admin.salvar_modulo') }}" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Título<input name="titulo" required></label>
+    <label>Descrição<textarea name="descricao" rows="2"></textarea></label>
+    <button class="btn">Criar módulo</button>
+  </form>
+</details>
+{% endblock %}

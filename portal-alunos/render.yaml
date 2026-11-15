@@ -1,0 +1,36 @@
+# Blueprint do Render para o Portal do Aluno (site + banco PostgreSQL próprios).
+# No Render: New > Blueprint > escolha o repositório e aponte para portal-alunos/render.yaml.
+services:
+  - type: web
+    name: portal-alunos
+    runtime: python
+    rootDir: portal-alunos
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --preload --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /saude
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portal-alunos-db
+          property: connectionString
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: COURSE_NAME
+        value: Aprendizagem de Alta Performance
+      - key: TEACHER_NAME
+        value: Fernando Gasparetto
+      - key: TEACHER_TITLE
+        value: Master Practitioner
+      - key: SUPPORT_WHATSAPP
+        value: "5512981331775"
+
+databases:
+  - name: portal-alunos-db
+    plan: basic-256mb

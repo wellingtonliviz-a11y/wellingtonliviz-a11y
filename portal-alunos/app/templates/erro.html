@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ops{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>{% if error.code == 404 %}Página não encontrada{% else %}Algo deu errado{% endif %}</h1>
+  <p class="muted">{{ error.description if error.code != 404 else "Esse endereço não existe ou a aula ainda não foi liberada." }}</p>
+  <a class="btn" href="{{ url_for('portal.home') }}">Voltar ao início</a>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+<div class="flashes">{% for cat, msg in msgs %}<div class="flash flash-{{ cat }}" role="status">{% if cat == 'senha' %}<strong>Anote e envie ao aluno:</strong> {% endif %}{{ msg }}</div>{% endfor %}</div>
+{% endif %}{% endwith %}

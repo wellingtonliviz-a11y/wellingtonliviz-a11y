@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ aluno.name or aluno.email }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('admin.alunos') }}">← Alunos</a></nav>
+<div class="two-col">
+<section class="card">
+  <h1>{{ aluno.name or aluno.email }}</h1>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Nome<input name="nome" value="{{ aluno.name }}" required></label>
+    <label>E-mail<input type="email" name="email" value="{{ aluno.email }}" required></label>
+    <label>Turma<select name="turma_id"><option value="">Sem turma</option>{% for t in turmas %}<option value="{{ t.id }}" {{ 'selected' if aluno.turma_id == t.id }}>{{ t.nome }} ({{ t.modalidade }})</option>{% endfor %}</select></label>
+    {% if aluno.id != user.id %}
+    <label class="check-label"><input type="checkbox" name="active" {{ 'checked' if aluno.active }}> Acesso liberado</label>
+    <label class="check-label"><input type="checkbox" name="is_admin" {{ 'checked' if aluno.is_admin }}> Administrador</label>
+    {% endif %}
+    <button class="btn">Salvar</button>
+  </form>
+  <div class="danger-row">
+    <form method="post" action="{{ url_for('admin.nova_senha', user_id=aluno.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost">Gerar nova senha</button></form>
+    {% if aluno.id != user.id %}
+    <form method="post" action="{{ url_for('admin.excluir_aluno', user_id=aluno.id) }}" onsubmit="return confirm('Excluir este aluno e todo o progresso dele?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn-danger">Excluir</button></form>
+    {% endif %}
+  </div>
+</section>
+<section class="card">
+  <div class="side-progress">{% with pct=pct, size=110 %}{% include "_ring.html" %}{% endwith %}<p><strong>{{ n_done }} de {{ n_total }}</strong> aulas liberadas concluídas</p></div>
+  {% for m in modules %}
+    <p class="side-module">{{ m.title }}</p>
+    <ul class="side-lessons">{% for l in m.lessons %}
+      <li class="{{ 'done' if l.id in done_ids }}"><span><span class="dot">{{ '✓' if l.id in done_ids else '' }}</span>{{ l.title }}{% if not l.published %} <span class="tag tag-off">rascunho</span>{% endif %}</span></li>
+    {% else %}<li class="muted">Sem aulas</li>{% endfor %}</ul>
+  {% endfor %}
+</section>
+</div>
+{% endblock %}

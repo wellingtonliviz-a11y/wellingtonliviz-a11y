@@ -1,0 +1,17 @@
+<header class="topbar">
+  <div class="topbar-in">
+    <a href="{{ url_for('portal.painel') }}" class="brand-link">{% include "_brand.html" %}</a>
+    {% if user %}
+    <nav class="nav">
+      <a href="{{ url_for('portal.painel') }}" {% if request.endpoint in ('portal.painel', 'portal.aula') %}class="on"{% endif %}>Meu curso</a>
+      {% if user.is_admin %}
+      <a href="{{ url_for('admin.alunos') }}" {% if request.endpoint in ('admin.alunos', 'admin.aluno') %}class="on"{% endif %}>Alunos</a>
+      <a href="{{ url_for('admin.conteudo') }}" {% if request.endpoint in ('admin.conteudo', 'admin.aula') %}class="on"{% endif %}>Conteúdo</a>
+      <a href="{{ url_for('admin.turmas') }}" {% if request.endpoint == 'admin.turmas' %}class="on"{% endif %}>Turmas</a>
+      {% endif %}
+      <a href="{{ url_for('auth.conta') }}" {% if request.endpoint == 'auth.conta' %}class="on"{% endif %}>Minha conta</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike">Sair</button></form>
+    </nav>
+    {% endif %}
+  </div>
+</header>

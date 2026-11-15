@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Meu curso{% endblock %}
+{% block content %}
+<section class="hero-card">
+  <div class="hero-text">
+    <p class="eyebrow">Olá, {{ user.name.split(' ')[0] if user.name else 'aluno' }}!</p>
+    <h1>{{ course_name }}</h1>
+    {% if n_total %}
+      <p class="hero-sub">Você concluiu <strong>{{ n_done }} de {{ n_total }}</strong> aula{{ 's' if n_total != 1 }}.</p>
+      <div class="hero-actions">
+      {% if next_lesson %}
+        <a class="btn btn-gold" href="{{ url_for('portal.aula', lesson_id=next_lesson.id) }}">{{ 'Continuar' if n_done else 'Começar' }}: {{ next_lesson.title }}</a>
+      {% else %}
+        <a class="btn btn-gold" href="{{ url_for('portal.certificado') }}">Ver meu certificado</a>
+      {% endif %}
+      </div>
+    {% else %}
+      <p class="hero-sub">As aulas serão liberadas aqui em breve. Fique de olho!</p>
+    {% endif %}
+  </div>
+  <div class="hero-ring">{% with pct=pct, size=150 %}{% include "_ring.html" %}{% endwith %}<span>do curso concluído</span></div>
+</section>
+
+{% if turma %}
+<section class="card turma">
+  <div>
+    <p class="eyebrow">Sua turma</p>
+    <h2>{{ turma.nome }}{% if turma.modalidade %} <span class="tag">{{ turma.modalidade }}</span>{% endif %}</h2>
+    <ul class="facts">
+      {% if turma.horario %}<li>🗓️ {{ turma.horario }}</li>{% endif %}
+      {% if turma.datas %}<li>📅 {{ turma.datas }}</li>{% endif %}
+      {% if turma.local %}<li>📍 {{ turma.local }}</li>{% endif %}
+    </ul>
+  </div>
+  {% if turma.link_aula %}<a class="btn btn-green" href="{{ turma.link_aula }}" target="_blank" rel="noopener">Entrar na aula ao vivo</a>{% endif %}
+</section>
+{% endif %}
+
+<div class="modules">
+{% for item in modules %}
+  <section class="card module">
+    <header class="module-head">
+      <div>
+        <p class="eyebrow">Módulo {{ loop.index }}</p>
+        <h2>{{ item.module.title }}</h2>
+        {% if item.module.description %}<p class="muted">{{ item.module.description }}</p>{% endif %}
+      </div>
+      <div class="module-pct"><strong>{{ item.pct }}%</strong><span>{{ item.done }}/{{ item.total }}</span></div>
+    </header>
+    <div class="bar" role="progressbar" aria-valuenow="{{ item.pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ item.pct }}%"></span></div>
+    <ol class="lessons">
+    {% for l in item.lessons %}
+      <li class="{{ 'done' if l.id in done_ids }}">
+        <a href="{{ url_for('portal.aula', lesson_id=l.id) }}">
+          <span class="check" aria-hidden="true">{{ '✓' if l.id in done_ids else loop.index }}</span>
+          <span class="lesson-title">{{ l.title }}{% if l.summary %}<small>{{ l.summary }}</small>{% endif %}</span>
+          <span class="lesson-state">{{ 'Concluída' if l.id in done_ids else 'Assistir' }}</span>
+        </a>
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+{% endfor %}
+</div>
+
+{% if n_total and n_done == n_total %}
+<section class="card cert-cta">
+  <h2>🎓 Parabéns, você concluiu o curso!</h2>
+  <a class="btn btn-gold" href="{{ url_for('portal.certificado') }}">Abrir certificado</a>
+</section>
+{% endif %}
+{% endblock %}

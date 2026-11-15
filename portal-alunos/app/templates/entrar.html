@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block topbar %}{% endblock %}
+{% block content %}
+<div class="login">
+  <section class="login-hero">
+    <span class="brand-mark big">FG</span>
+    <p class="eyebrow">{{ teacher_name }}</p>
+    <h1>{{ course_name }}</h1>
+    <p class="tagline">{{ course_tagline }}</p>
+    <ul class="pillars">
+      <li>Leitura Dinâmica</li><li>Memorização Avançada</li><li>Técnicas de Estudo</li>
+      <li>Foco e Concentração</li><li>Mais Informação em Menos Tempo</li>
+    </ul>
+  </section>
+  <section class="card login-card">
+    <h2>Portal do Aluno</h2>
+    <p class="muted">Entre com o e-mail e a senha que você recebeu.</p>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>E-mail<input type="email" name="email" value="{{ email }}" required autocomplete="email" autofocus></label>
+      <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+      <button class="btn btn-block">Entrar</button>
+    </form>
+    <p class="muted small">Esqueceu a senha ou ainda não tem acesso?
+      <a href="https://wa.me/{{ support_whatsapp }}?text={{ ('Olá! Preciso de ajuda com o acesso ao Portal do Aluno.')|urlencode }}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>.</p>
+  </section>
+</div>
+{% endblock %}
