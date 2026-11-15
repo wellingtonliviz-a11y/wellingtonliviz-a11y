@@ -40,7 +40,7 @@ def create_app(overrides: dict | None = None) -> Flask:
         cfg = app.config
         return {"csrf_token": csrf_token, "course_name": cfg["COURSE_NAME"],
                 "course_tagline": cfg["COURSE_TAGLINE"], "teacher_name": cfg["TEACHER_NAME"],
-                "teacher_title": cfg["TEACHER_TITLE"], "support_whatsapp": cfg["SUPPORT_WHATSAPP"],
+                "teacher_title": cfg["TEACHER_TITLE"], "cert_hours": cfg["CERT_HOURS"], "support_whatsapp": cfg["SUPPORT_WHATSAPP"],
                 "user": g.get("user")}
 
     @app.template_filter("paragraphs")

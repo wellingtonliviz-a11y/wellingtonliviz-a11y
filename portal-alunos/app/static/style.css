@@ -225,6 +225,7 @@ details.add[open] > summary { margin-bottom: 16px; }
 .cert-sign { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
 .sign-line { width: 240px; border-top: 1px solid #18213a; margin-bottom: 6px; }
 .cert-sign small { color: #667089; }
+.certificate .cert-code { font-size: .78rem; color: #667089; margin-top: 22px; }
 @media (max-width: 640px) { .certificate { aspect-ratio: auto; padding: 32px 18px; } }
 @media print {
   @page { size: A4 landscape; margin: 0; }

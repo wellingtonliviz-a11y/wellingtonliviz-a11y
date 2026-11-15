@@ -5,11 +5,19 @@ from sqlalchemy.orm import Session
 from .models import Lesson, Module, Turma
 
 MODULES = [
-    ("Leitura Dinâmica", "Técnicas para ler mais rápido sem perder a compreensão."),
-    ("Memorização Avançada", "Como guardar e lembrar informações com mais facilidade."),
-    ("Técnicas de Estudo", "Métodos práticos para estudar de forma inteligente."),
-    ("Foco e Concentração", "Como manter a atenção e evitar distrações."),
-    ("Mais Informação em Menos Tempo", "Juntando tudo: aprender mais com menos esforço."),
+    ("Leitura Avançada",
+     "Como fazer um registro excelente de informações, lendo com velocidade e dinamismo, com atenção e "
+     "percepção, corrigindo vícios (maus hábitos) de leitura."),
+    ("Estratégias de Estudo",
+     "Métodos aplicados ao processo de elaboração da informação: como buscar a compreensão total e a "
+     "fixação de conhecimentos com entendimento a partir do mapeamento de ideias."),
+    ("Memorização",
+     "Terceiro passo no processo cognitivo: como administrar conteúdos em nossa \"HD natural\", preservando "
+     "informações previamente registradas e estudadas, com o uso de técnicas mnemônicas."),
+    ("Programação Neurolinguística",
+     "Base de aplicação e busca por resultados: os estudos da PNL aplicados ao aprendizado."),
+    ("Gestão de Tempo",
+     "Base de aplicação e busca por resultados: organizar o tempo para aprender mais em menos tempo."),
 ]
 
 TURMAS = [
@@ -24,7 +32,7 @@ def seed(db: Session) -> None:
     if db.scalar(select(Module.id).limit(1)) is None:
         for i, (title, desc) in enumerate(MODULES, start=1):
             m = Module(title=title, description=desc, position=i)
-            m.lessons.append(Lesson(title=f"{title}: aula 1", summary=desc, position=1, published=False))
+            m.lessons.append(Lesson(title=f"{title}: aula 1", position=1, published=False))
             db.add(m)
     if db.scalar(select(Turma.id).limit(1)) is None:
         db.add_all(Turma(**t) for t in TURMAS)

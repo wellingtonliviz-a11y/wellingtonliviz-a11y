@@ -53,8 +53,8 @@ def publish_all(app):
 def test_seed_cria_modulos_do_cartaz_e_turmas(app):
     db = app.db.session
     titles = [m.title for m in db.scalars(select(Module).order_by(Module.position))]
-    assert titles == ["Leitura Dinâmica", "Memorização Avançada", "Técnicas de Estudo",
-                      "Foco e Concentração", "Mais Informação em Menos Tempo"]
+    assert titles == ["Leitura Avançada", "Estratégias de Estudo", "Memorização",
+                      "Programação Neurolinguística", "Gestão de Tempo"]
     assert db.scalar(select(Lesson).where(Lesson.published.is_(True))) is None  # começa em rascunho
     assert len(list(db.scalars(select(Turma)))) == 2
     assert db.scalar(select(User).where(User.email == ADMIN)).is_admin
@@ -76,7 +76,7 @@ def test_porcentagem_e_certificado(app, client):
     ids = publish_all(app)
     login(client, "ana@x.com", "123456")
     html = client.get("/painel").get_data(as_text=True)
-    assert "0 de 5" in html and "Leitura Dinâmica" in html
+    assert "0 de 5" in html and "Leitura Avançada" in html
     assert client.get("/certificado").status_code == 302
 
     token = csrf(client, f"/aula/{ids[0]}")
@@ -89,11 +89,21 @@ def test_porcentagem_e_certificado(app, client):
     for lid in ids[1:]:
         client.post(f"/aula/{lid}/concluir", data={"csrf": token})
     assert "100%" in client.get("/painel").get_data(as_text=True)
-    cert = client.get("/certificado")
-    assert cert.status_code == 200 and "Ana Souza" in cert.get_data(as_text=True)
+    cert = client.get("/certificado").get_data(as_text=True)
+    assert "Ana Souza" in cert and "6 horas" in cert
+    code = re.search(r"validação: <strong>([A-F0-9-]+)<", cert).group(1)
+
+    # qualquer pessoa (a faculdade) confere o código, sem login
+    anon = app.test_client()
+    ok = anon.get("/validar", query_string={"codigo": code.lower().replace("-", "")}).get_data(as_text=True)
+    assert "Certificado válido" in ok and "Ana Souza" in ok
+    bad = anon.get("/validar", query_string={"codigo": "AAAAA-BBBBB"}).get_data(as_text=True)
+    assert "Nenhum certificado" in bad
 
     client.post(f"/aula/{ids[0]}/desmarcar", data={"csrf": token})
     assert "4 de 5" in client.get("/painel").get_data(as_text=True)
+    # com o curso incompleto o código deixa de validar
+    assert "Nenhum certificado" in anon.get("/validar", query_string={"codigo": code}).get_data(as_text=True)
 
 
 def test_rascunho_nao_aparece_nem_conta(app, client):

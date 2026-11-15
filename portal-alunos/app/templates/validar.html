@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Validar certificado{% endblock %}
+{% block topbar %}<header class="topbar"><div class="topbar-in">{% include "_brand.html" %}</div></header>{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Validar certificado</h1>
+  <p class="muted">Digite o código que aparece no rodapé do certificado do curso {{ course_name }}.</p>
+  <form method="get" class="form">
+    <label>Código de validação<input name="codigo" value="{{ code }}" placeholder="XXXXX-XXXXX" required autocomplete="off"></label>
+    <button class="btn">Conferir</button>
+  </form>
+  {% if found %}
+    <div class="flash flash-ok" style="margin-top:18px">
+      <strong>✓ Certificado válido.</strong><br>
+      {{ found.user.name or found.user.email }} concluiu o curso <strong>{{ course_name }}</strong>,
+      carga horária de {{ cert_hours }} horas{% if found.concluded_at %}, em {{ found.concluded_at.strftime('%d/%m/%Y') }}{% endif %}.<br>
+      <small>Ministrado por {{ teacher_name }} · {{ teacher_title }}</small>
+    </div>
+  {% elif searched %}
+    <div class="flash flash-erro" style="margin-top:18px">Nenhum certificado encontrado com esse código.</div>
+  {% endif %}
+</section>
+{% endblock %}

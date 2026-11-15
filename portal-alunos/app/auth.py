@@ -3,7 +3,7 @@ from flask import Blueprint, current_app, flash, g, redirect, render_template, r
 from sqlalchemy import select
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .models import User, utcnow
+from .models import Module, User, utcnow
 from .security import login_limiter, login_required, login_user, logout_user, normalize_email
 
 bp = Blueprint("auth", __name__)
@@ -34,7 +34,8 @@ def login():
                 login_user(user)
                 return redirect(_safe_next(request.args.get("next")))
             flash("E-mail ou senha incorretos.", "erro")
-    return render_template("entrar.html", email=email)
+    pillars = current_app.db.session.scalars(select(Module.title).order_by(Module.position, Module.id))
+    return render_template("entrar.html", email=email, pillars=list(pillars))
 
 
 @bp.post("/sair")

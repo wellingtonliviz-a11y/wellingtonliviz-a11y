@@ -1,12 +1,29 @@
 """Área do aluno: painel com a porcentagem, aulas e certificado."""
-from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, url_for
-from sqlalchemy import delete, select
+import hashlib
+import hmac
+import re
+
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
+from sqlalchemy import delete, func, select
 
 from .media import video_embed
-from .models import Lesson, Progress, completed_ids, course_outline, percent, published_lessons
+from .models import (Lesson, Progress, User, completed_ids, course_outline, percent, progress_by_user,
+                     published_lessons)
 from .security import login_required
 
 bp = Blueprint("portal", __name__)
+
+
+def cert_code(user_id: int) -> str:
+    """Código do certificado: não dá para inventar sem a SECRET_KEY."""
+    key = current_app.config["SECRET_KEY"].encode()
+    raw = hmac.new(key, f"certificado:{user_id}".encode(), hashlib.sha256).hexdigest()[:10].upper()
+    return f"{raw[:5]}-{raw[5:]}"
+
+
+def _last_completion(user_id: int):
+    return current_app.db.session.scalar(
+        select(func.max(Progress.completed_at)).where(Progress.user_id == user_id))
 
 
 def _student_view():
@@ -96,7 +113,23 @@ def certificado():
     if not ctx["n_total"] or ctx["n_done"] < ctx["n_total"]:
         flash("O certificado é liberado quando você concluir todas as aulas.", "erro")
         return redirect(url_for("portal.painel"))
-    db = current_app.db.session
-    last = db.scalar(select(Progress.completed_at).where(Progress.user_id == g.user.id)
-                     .order_by(Progress.completed_at.desc()).limit(1))
-    return render_template("certificado.html", concluded_at=last, **ctx)
+    return render_template("certificado.html", concluded_at=_last_completion(g.user.id),
+                           code=cert_code(g.user.id), **ctx)
+
+
+@bp.get("/validar")
+def validar():
+    """Página pública para a faculdade conferir um certificado pelo código."""
+    raw = re.sub(r"[^A-F0-9]", "", (request.args.get("codigo") or "").upper())
+    code = f"{raw[:5]}-{raw[5:]}" if len(raw) == 10 else ""
+    found = None
+    if code:
+        db = current_app.db.session
+        total = len(published_lessons(db))
+        done = progress_by_user(db)
+        for uid, n in done.items():
+            if total and n >= total and hmac.compare_digest(cert_code(uid), code):
+                found = {"user": db.get(User, uid), "concluded_at": _last_completion(uid)}
+                break
+    return render_template("validar.html", code=code or request.args.get("codigo", ""), found=found,
+                           searched="codigo" in request.args)

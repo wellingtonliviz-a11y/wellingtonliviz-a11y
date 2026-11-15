@@ -28,6 +28,8 @@ services:
         value: Fernando Gasparetto
       - key: TEACHER_TITLE
         value: Master Practitioner
+      - key: CERT_HOURS
+        value: "6"
       - key: SUPPORT_WHATSAPP
         value: "5512981331775"
 

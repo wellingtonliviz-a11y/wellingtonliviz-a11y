@@ -39,7 +39,10 @@ def load_config() -> dict:
         "PERMANENT_SESSION_LIFETIME": 60 * 60 * 24 * 30,
         "COURSE_NAME": os.getenv("COURSE_NAME", "Aprendizagem de Alta Performance"),
         "COURSE_TAGLINE": os.getenv("COURSE_TAGLINE",
-                                    "Leia mais rápido. Memorize melhor. Aprenda de forma inteligente."),
+                                    "Aprenda mais em menos tempo. Leia mais rápido, memorize melhor e estude "
+                                    "de forma inteligente."),
+        # carga horária do certificado (2 encontros de 3h ou 3 encontros de 2h = 6h)
+        "CERT_HOURS": os.getenv("CERT_HOURS", "6"),
         "TEACHER_NAME": os.getenv("TEACHER_NAME", "Fernando Gasparetto"),
         "TEACHER_TITLE": os.getenv("TEACHER_TITLE", "Master Practitioner"),
         "SUPPORT_WHATSAPP": os.getenv("SUPPORT_WHATSAPP", "5512981331775"),

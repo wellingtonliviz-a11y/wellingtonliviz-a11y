@@ -10,7 +10,9 @@
   <h1 class="cert-name">{{ user.name or user.email }}</h1>
   <p>concluiu o curso <strong>{{ course_name }}</strong>,<br>com {{ n_total }} aula{{ 's' if n_total != 1 }} nos módulos
     {% for item in modules %}{{ item.module.title }}{{ ', ' if not loop.last and loop.revindex > 2 else (' e ' if not loop.last else '') }}{% endfor %}.</p>
+  <p>Carga horária: <strong>{{ cert_hours }} horas</strong>.</p>
   {% if concluded_at %}<p class="muted">Concluído em {{ concluded_at.strftime('%d/%m/%Y') }}</p>{% endif %}
   <div class="cert-sign"><span class="sign-line"></span><strong>{{ teacher_name }}</strong><small>{{ teacher_title }}</small></div>
+  <p class="cert-code">Código de validação: <strong>{{ code }}</strong> · confira em {{ request.host_url }}validar</p>
 </section>
 {% endblock %}

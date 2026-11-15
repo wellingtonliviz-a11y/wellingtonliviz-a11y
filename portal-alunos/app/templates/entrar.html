@@ -9,10 +9,7 @@
     <p class="eyebrow">{{ teacher_name }}</p>
     <h1>{{ course_name }}</h1>
     <p class="tagline">{{ course_tagline }}</p>
-    <ul class="pillars">
-      <li>Leitura Dinâmica</li><li>Memorização Avançada</li><li>Técnicas de Estudo</li>
-      <li>Foco e Concentração</li><li>Mais Informação em Menos Tempo</li>
-    </ul>
+    <ul class="pillars">{% for p in pillars %}<li>{{ p }}</li>{% endfor %}</ul>
   </section>
   <section class="card login-card">
     <h2>Portal do Aluno</h2>

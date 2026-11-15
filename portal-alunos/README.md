@@ -8,7 +8,8 @@ e acompanham **a porcentagem do curso que já concluíram**. Quando chegam a 100
   dados da turma (horário, datas, local e botão da aula ao vivo no Google Meet) e a % de cada módulo.
 - **Aula**: vídeo embutido (YouTube, Vimeo ou Google Drive), texto, links da apostila e do áudio de apoio,
   botão **"Marcar aula como concluída"** e navegação para a anterior/próxima.
-- **Certificado**: liberado com 100%, pronto para imprimir ou salvar em PDF.
+- **Certificado**: liberado com 100%, com carga horária (`CERT_HOURS`, padrão 6h) para atividade
+  complementar e um código de validação; a faculdade confere em `/validar` sem precisar de login.
 - **Minha conta**: trocar a senha.
 
 ## O que o pastor (administrador) faz
@@ -17,8 +18,8 @@ e acompanham **a porcentagem do curso que já concluíram**. Quando chegam a 100
 - **Conteúdo**: cria/edita módulos e aulas. Aulas em *rascunho* não aparecem nem contam na porcentagem.
 - **Turmas**: edita horário, datas, local e o link da aula ao vivo.
 
-Ao iniciar pela primeira vez o sistema já cria os 5 módulos do cartaz (Leitura Dinâmica, Memorização
-Avançada, Técnicas de Estudo, Foco e Concentração, Mais Informação em Menos Tempo), uma aula em rascunho
+Ao iniciar pela primeira vez o sistema já cria os 5 módulos do curso (Leitura Avançada, Estratégias de Estudo,
+Memorização, Programação Neurolinguística e Gestão de Tempo), uma aula em rascunho
 em cada um, e as turmas 1 (presencial) e 2 (online).
 
 ## Rodar no computador
